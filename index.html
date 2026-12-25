@@ -1,0 +1,1181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0E7C70"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Learn Prayer by Nur Salah</title><meta name="claude:search" content="A prayer and dhikr companion. It shows the next prayer time on a sky that shifts from night to dawn, noon and dusk, lets you tick off the five daily prayers, step through wudu and salah lessons, follow a spoken pray-along, and count dhikr on a tap ring. Teal and gold with a colour for each prayer and a floating tab bar. Similar to a salah, prayer times or tasbih counter app."><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"><style>
+/* Layout: one phone-width column with a floating pill tab bar. Colour follows the day: the hero sky moves from night to dawn, morning, noon, late afternoon and dusk, and each prayer owns a hue. The eight-point star is the one repeated motif. */
+:root {
+  --bg: #EDF3F1;
+  --surface: #FFFFFF;
+  --fg: #0F1F1D;
+  --muted: #526863;
+  --line: #D9E5E1;
+  --accent: #0E7C70;
+  --accent-soft: rgba(14, 124, 112, 0.12);
+  --on-accent: #FFFFFF;
+  --gold: #F2B33D;
+  --ok: #1E9E62;
+  --track: #D9E5E1;
+  --shadow: 0 16px 30px -20px rgba(8, 50, 45, 0.55);
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-d: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-ar: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='white' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M12 12h32v32H12z'/%3E%3Cpath d='M28 4l24 24-24 24L4 28z'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #09100F; --surface: #111D1B; --fg: #E8F3F1; --muted: #8FA8A3; --line: #223633;
+    --accent: #3FD0B6; --accent-soft: rgba(63, 208, 182, 0.16); --on-accent: #05211D;
+    --ok: #4BD08C; --track: #223633; --shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.9);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #09100F; --surface: #111D1B; --fg: #E8F3F1; --muted: #8FA8A3; --line: #223633;
+  --accent: #3FD0B6; --accent-soft: rgba(63, 208, 182, 0.16); --on-accent: #05211D;
+  --ok: #4BD08C; --track: #223633; --shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* title bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.bar-in { max-width: 480px; margin: 0 auto; height: 60px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#back { grid-column: 1; grid-row: 1; visibility: hidden; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; padding: 0; }
+#back.on { visibility: visible; }
+.logo { grid-column: 1; grid-row: 1; width: 34px; height: 34px; }
+#back.on + .logo { display: none; }
+.bar h1 { grid-column: 2; margin: 0 0 0 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-d); font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+
+/* view column */
+#app { max-width: 480px; margin: 0 auto; padding-top: 6px; padding-bottom: 132px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px; }
+.stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.sec-h { font-family: var(--font-d); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.greet { font-family: var(--font-d); font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.greet small { display: block; font-family: var(--font); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.hello { display: flex; flex-direction: column; }
+.hello span { font-size: 13px; color: var(--muted); }
+.hello b { font-family: var(--font-d); font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); min-width: 0; }
+
+/* gradients shared by art, figures and tiles */
+.t1 { background: linear-gradient(145deg, #1D96BD, #0C5A86); }
+.t2 { background: linear-gradient(145deg, #17A184, #0A6657); }
+.t3 { background: linear-gradient(145deg, #D4881A, #8F440B); }
+
+/* hero sky */
+.hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px 20px 22px; min-height: 196px; color: var(--sf); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.hero::before { content: ""; position: absolute; inset: 0; background-image: var(--pat); }
+.hero > * { position: relative; }
+.hero .arc { position: absolute; right: 8px; bottom: 6px; width: 50%; max-width: 220px; color: var(--sf); }
+.eyebrow-h { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.92; }
+.hero-n { font-family: var(--font-d); font-size: 42px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.hero-t { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill { margin-top: 12px; display: inline-block; padding: 5px 13px; border-radius: 99px; background: color-mix(in srgb, var(--sf) 18%, transparent); font-size: 13px; font-weight: 600; }
+.sky-night { background: linear-gradient(160deg, #0E1546, #27368A 65%, #4E5BC4); --sf: #FFFFFF; }
+.sky-dawn { background: linear-gradient(160deg, #2D3189, #8A4A9E 55%, #D2648A); --sf: #FFFFFF; }
+.sky-morning { background: linear-gradient(160deg, #0A5F7A, #148A7F 60%, #46B598); --sf: #FFFFFF; }
+.sky-noon { background: linear-gradient(160deg, #FFE394, #F7BC40 65%, #F29A2E); --sf: #2A1A00; }
+.sky-late { background: linear-gradient(160deg, #FFB454, #F08040 62%, #E05A3A); --sf: #2B1000; }
+.sky-dusk { background: linear-gradient(160deg, #C9452F, #A93A5E 52%, #46288A); --sf: #FFFFFF; }
+
+/* today's prayers */
+.pc-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.count-pill { font-family: var(--font-d); font-weight: 700; font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 3px 11px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.prs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.pr { background: none; border: 0; padding: 2px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 12px; min-width: 0; }
+.pr b { font-weight: 700; }
+.pr .tm { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bub { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--c); color: var(--cf); display: grid; place-items: center; margin-bottom: 4px; transition: transform 0.15s ease; }
+.pr:active .bub { transform: scale(0.93); }
+.pr.next .bub { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c); }
+.bd { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); color: #FFFFFF; display: grid; place-items: center; border: 2px solid var(--surface); }
+.bd .ic { width: 12px; height: 12px; stroke-width: 3; }
+.meter { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.bar-t { flex: 1; height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.bar-t i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.25s ease; }
+
+/* action tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { position: relative; overflow: hidden; border: 0; border-radius: 24px; padding: 16px; min-height: 132px; text-align: left; color: #FFFFFF; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; box-shadow: var(--shadow); }
+.tile::before { content: ""; position: absolute; inset: 0; background-image: var(--pat); }
+.tile > * { position: relative; }
+.tile-ic { position: absolute !important; top: 14px; left: 14px; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; }
+.tile b { font-family: var(--font-d); font-size: 19px; font-weight: 800; line-height: 1.2; }
+.tile small { font-size: 12px; opacity: 0.92; }
+
+/* lesson rows and cards */
+.cur { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 12px; box-shadow: var(--shadow); }
+.play { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(145deg, #17A184, #0A6657); display: grid; place-items: center; flex: none; }
+.play i { width: 32px; height: 32px; border-radius: 50%; background: #FFFFFF; color: #0A6657; display: grid; place-items: center; }
+.play .ic { width: 15px; height: 15px; margin-left: 2px; }
+.cur-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.cur-main b { font-weight: 700; font-size: 14px; }
+.cur-row { display: flex; align-items: center; gap: 10px; }
+.cur-row > span:not(.bar-t) { font-size: 12px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+.rail { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.lc { flex: 0 0 176px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 8px 8px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.lc h3 { font-family: var(--font-d); font-size: 15px; font-weight: 700; line-height: 1.25; padding: 0 6px; }
+.lc p { font-size: 12px; color: var(--muted); line-height: 1.4; padding: 0 6px; flex: 1; }
+.lc .btn { margin: 0 6px; width: calc(100% - 12px); }
+.art { position: relative; overflow: hidden; height: 104px; border-radius: 16px; display: grid; place-items: center; color: #FFFFFF; }
+.art::before, .fig::before { content: ""; position: absolute; inset: 0; background-image: var(--pat); }
+.art svg { position: relative; width: 76px; height: 76px; }
+.btn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 13px; }
+.btn.block { width: 100%; }
+.btn.plain { background: transparent; color: var(--fg); border: 1px solid var(--line); font-weight: 600; }
+.btn.danger { background: transparent; color: #B23A2C; border: 1px solid currentColor; font-weight: 600; }
+:root[data-theme="dark"] .btn.danger { color: #FF9484; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.danger { color: #FF9484; } }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.mini { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mini b { font-family: var(--font-d); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mini span { color: var(--muted); font-size: 13px; }
+
+/* learn list */
+.lrow { display: flex; gap: 12px; align-items: center; }
+.lrow .art { flex: 0 0 90px; height: 108px; }
+.lrow .art svg { width: 62px; height: 62px; }
+.lrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lrow-main h3 { font-family: var(--font-d); font-size: 16px; font-weight: 700; line-height: 1.25; }
+.lrow-main p { font-size: 12px; color: var(--muted); }
+.lrow .bar-t { height: 6px; }
+
+/* lesson */
+.lhead { display: flex; flex-direction: column; gap: 8px; }
+.fig { position: relative; overflow: hidden; height: 168px; border-radius: 26px; display: grid; place-items: center; color: #FFFFFF; }
+.fig svg { position: relative; width: 124px; height: 124px; }
+.gfig { background: linear-gradient(145deg, color-mix(in srgb, var(--c) 80%, #000), color-mix(in srgb, var(--c) 42%, #000)); }
+.step-t { font-family: var(--font-d); font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.step-b { color: var(--fg); line-height: 1.65; }
+.say { display: flex; flex-direction: column; gap: 8px; }
+.ar { font-family: var(--font-ar); font-size: 28px; line-height: 1.9; text-align: center; direction: rtl; white-space: pre-line; }
+.tr { font-style: italic; color: var(--accent); text-align: center; white-space: pre-line; font-weight: 500; }
+.en { color: var(--muted); text-align: center; white-space: pre-line; font-size: 13px; }
+.lnav { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.done-card { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 26px 16px; }
+.done-card .bub { width: 68px; height: 68px; background: var(--ok); color: #FFFFFF; }
+
+/* times */
+.field { display: flex; flex-direction: column; gap: 6px; }
+select, input[type="text"], input[type="number"] { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; min-width: 0; width: 100%; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 9px 15px; min-width: 52px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.seg input { width: 92px; }
+.trow { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.trow:last-child { border-bottom: 0; }
+.ti { width: 40px; height: 40px; border-radius: 50%; background: var(--c, var(--accent-soft)); color: var(--cf, var(--accent)); display: grid; place-items: center; }
+.trow b { font-weight: 700; }
+.trow small { display: block; color: var(--muted); font-size: 12px; line-height: 1.2; }
+.trow .tm { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.trow.next { background: var(--accent-soft); margin: 0 -14px; padding-left: 14px; padding-right: 14px; border-radius: 16px; border-bottom-color: transparent; }
+.chk { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: transparent; display: grid; place-items: center; color: transparent; padding: 0; }
+.chk .ic { width: 16px; height: 16px; stroke-width: 2.6; }
+.chk[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
+.trow.muted { opacity: 0.8; }
+.trow.muted .chk { visibility: hidden; }
+
+/* dhikr */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chip { flex: 0 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; white-space: nowrap; display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+.chip small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.chip[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip[aria-current="true"] small { color: inherit; opacity: 0.85; }
+.chip.add { color: var(--accent); border-style: dashed; }
+.addform { display: flex; gap: 8px; flex-wrap: wrap; }
+.addform input { flex: 1 1 160px; }
+.counter { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ar-big { font-family: var(--font-ar); font-size: 34px; line-height: 1.6; text-align: center; }
+.cname { font-weight: 700; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.tap { position: relative; width: min(72vw, 300px); max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); border: 0; margin: 12px 0;
+  box-shadow: var(--shadow), 0 0 0 12px var(--accent-soft); display: grid; place-items: center; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform 0.08s ease; }
+.tap:active { transform: scale(0.975); }
+.tap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-t { fill: none; stroke: var(--track); stroke-width: 7; }
+.ring-p { fill: none; stroke: url(#rg); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.18s ease; }
+.tap-in { position: relative; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.count { font-family: var(--font-d); font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(64px, 21vw, 100px); line-height: 1.05; letter-spacing: -0.03em; }
+.of { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.tap.pulse .ring-p { animation: pulse 0.5s ease; }
+@keyframes pulse { 0% { stroke-width: 7; } 40% { stroke-width: 12; } 100% { stroke-width: 7; } }
+.row { display: flex; gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+.stat b { display: block; font-family: var(--font-d); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0 16px; }
+summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
+.panel { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
+.inline { display: flex; gap: 8px; flex-wrap: wrap; }
+.inline input { flex: 1 1 160px; }
+
+/* profile */
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 112px; }
+.wk { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.wk i { display: block; width: 100%; max-width: 28px; min-height: 4px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--gold), var(--accent)); }
+.wk.empty i { background: var(--track); }
+.wk span { font-size: 11px; color: var(--muted); }
+.wk em { font-style: normal; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* pray along */
+.gctl { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.pb { width: 80px; height: 80px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 14px 26px -12px var(--accent), 0 0 0 8px var(--accent-soft); }
+.pb .ic { width: 32px; height: 32px; }
+.rb { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.rb:disabled { opacity: 0.35; cursor: not-allowed; }
+.gl { padding: 8px 10px; border-radius: 14px; transition: opacity 0.2s, background 0.2s; }
+.gl + .gl { margin-top: 4px; }
+#gSay { position: relative; max-height: 36vh; overflow-y: auto; }
+#gSay.playing .gl { opacity: 0.4; }
+#gSay.playing .gl.on { opacity: 1; background: var(--accent-soft); }
+.gl .ar { font-size: 26px; line-height: 1.7; }
+.gl .tr { font-size: 13px; }
+.gl .en { font-size: 12px; font-weight: 700; }
+.fig svg { animation: figin 0.35s ease; }
+@keyframes figin { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fig svg { animation: none; } .gl { transition: none; } }
+
+/* floating tab bar */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; pointer-events: none;
+  padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.tabs-in { pointer-events: auto; max-width: 456px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 6px; box-shadow: 0 18px 34px -14px rgba(8, 40, 36, 0.55); }
+.tab { border: 0; background: none; border-radius: 22px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 500; color: var(--muted); }
+.tab .ic { width: 22px; height: 22px; }
+.tab[aria-current="page"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-t i, .tap, .bub, .ring-p { transition: none; }
+  .tap.pulse .ring-p { animation: none; }
+}
+
+/* legal and about */
+.legal h3 { font-family: var(--font-d); font-size: 15px; font-weight: 700; margin-top: 6px; }
+.legal p { font-size: 14px; line-height: 1.6; color: var(--fg); }
+.links { display: flex; flex-direction: column; gap: 2px; }
+.lk { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 2px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
+.lk:first-of-type { border-top: 0; }
+.lk .ic { width: 18px; height: 18px; opacity: 0.55; }
+.ack { display: flex; flex-direction: column; gap: 8px; border-color: var(--accent); }
+.ack p { font-size: 13px; line-height: 1.55; color: var(--muted); }
+.rem input[type=time] { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; }
+.rem .inline { flex-wrap: wrap; align-items: center; }
+</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+
+
+
+
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.6 9.6l1.8 1.8M19.4 9.6l-1.8 1.8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-asr" viewBox="0 0 24 24"><circle cx="12" cy="14" r="3.5"/><path d="M12 5.5v2M5.2 8.7l1.4 1.4M18.8 8.7l-1.4 1.4M3 14h2M19 14h2M3 21h18"/></symbol>
+    <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M3 19h18M6 19a6 6 0 0 1 12 0M12 4.5v4M10 7l2 2 2-2M4.6 11.6l1.8 1.8M19.4 11.6l-1.8 1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7.5 9 7.5v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7.5h8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-beads" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><circle cx="19" cy="9.5" r="2"/><circle cx="16.5" cy="18" r="2"/><circle cx="7.5" cy="18" r="2"/><circle cx="5" cy="9.5" r="2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5L9 12l10 7z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 5l10 7-10 7z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar"><div class="bar-in">
+  <button id="back" type="button" data-act="back" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+  <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#0E7C70"/><circle cx="16" cy="17.5" r="8.5" fill="#FFFFFF"/><circle cx="20.5" cy="14.5" r="7.5" fill="#0E7C70"/><path d="M24.5 8l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#F2B33D"/></svg>
+  <h1>Learn Prayer by Nur Salah</h1>
+  <span></span>
+</div></header>
+<main id="app"></main>
+<nav class="tabs" aria-label="Main"><div class="tabs-in" id="tabs">
+  <button class="tab" type="button" data-act="go" data-to="home"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+  <button class="tab" type="button" data-act="go" data-to="learn"><svg class="ic"><use href="#i-book"/></svg>Learn</button>
+  <button class="tab" type="button" data-act="go" data-to="times"><svg class="ic"><use href="#i-clock"/></svg>Times</button>
+  <button class="tab" type="button" data-act="go" data-to="dhikr"><svg class="ic"><use href="#i-beads"/></svg>Dhikr</button>
+  <button class="tab" type="button" data-act="go" data-to="profile"><svg class="ic"><use href="#i-user"/></svg>Profile</button>
+</div></nav>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'nur-salah-v1';
+  var RING = 2 * Math.PI * 92;
+
+  /* ---------- data ---------- */
+  var PR = [
+    { k: 'fajr', n: 'Fajr', ic: 'i-sunrise', r: 2, c: '#6D6FE0', f: '#FFFFFF' },
+    { k: 'dhuhr', n: 'Dhuhr', ic: 'i-sun', r: 4, c: '#F2B33D', f: '#3A2300' },
+    { k: 'asr', n: 'Asr', ic: 'i-asr', r: 4, c: '#F28C38', f: '#3A1A00' },
+    { k: 'maghrib', n: 'Maghrib', ic: 'i-sunset', r: 3, c: '#E8584F', f: '#FFFFFF' },
+    { k: 'isha', n: 'Isha', ic: 'i-moon', r: 4, c: '#3D4FB8', f: '#FFFFFF' }
+  ];
+  var CITIES = {
+    tawau: { n: 'Tawau, Malaysia', lat: 4.2448, lng: 117.8913, tz: 8, fajr: 20, isha: 18 },
+    kl: { n: 'Kuala Lumpur, Malaysia', lat: 3.139, lng: 101.6869, tz: 8, fajr: 20, isha: 18 },
+    kochi: { n: 'Kochi, India', lat: 9.9312, lng: 76.2673, tz: 5.5, fajr: 18, isha: 17 },
+    kozhikode: { n: 'Kozhikode, India', lat: 11.2588, lng: 75.7804, tz: 5.5, fajr: 18, isha: 17 },
+    dubai: { n: 'Dubai, UAE', lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.2, isha: 18.2 },
+    makkah: { n: 'Makkah, Saudi Arabia', lat: 21.4225, lng: 39.8262, tz: 3, fajr: 18.5, ishaMin: 90 }
+  };
+
+  var LESSONS = {
+    wudu: {
+      title: 'The Basics (Wudu, Niyyah)', cur: 'Wudu', art: 'wudu', tint: 't1',
+      sub: 'Intention and the steps of wudu before prayer.',
+      steps: [
+        { t: 'Make your niyyah', fig: 'heart', b: 'Intend in your heart that you are making wudu so that your prayer is valid. The intention is in the heart. Saying it aloud is optional.' },
+        { t: 'Say Bismillah and wash your hands', fig: 'drop', b: 'Begin with the name of Allah, then wash both hands up to the wrists, three times.', ar: 'بِسْمِ ٱللَّهِ', tr: 'Bismillah', en: 'In the name of Allah' },
+        { t: 'Rinse your mouth', fig: 'drop', b: 'Take water into your mouth with the right hand, swirl it around and spit it out. Do this three times.' },
+        { t: 'Clean your nose', fig: 'drop', b: 'Sniff a little water into your nose and blow it out gently, three times.' },
+        { t: 'Wash your face', fig: 'drop', b: 'Wash from the hairline to the chin and from ear to ear, three times.' },
+        { t: 'Wash your arms', fig: 'drop', b: 'Wash the right arm from the fingertips up to and including the elbow, then the left arm. Three times each.' },
+        { t: 'Wipe your head and ears', fig: 'drop', b: 'Wet your hands and wipe over your head once. Then wipe the insides and backs of your ears once.' },
+        { t: 'Wash your feet, then make dua', fig: 'drop', b: 'Wash the right foot up to and including the ankle, including between the toes, then the left. Three times each. Finish by saying:',
+          ar: 'أَشْهَدُ أَنْ لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+          tr: 'Ash-hadu an la ilaha illallahu wahdahu la sharika lah, wa ash-hadu anna Muhammadan abduhu wa rasuluh',
+          en: 'I bear witness that there is no god but Allah alone, who has no partner, and that Muhammad is His servant and messenger.' }
+      ]
+    },
+    dhuhr: {
+      title: 'Guided Prayers (Step-by-Step)', cur: 'Dhuhr Prayer', art: 'prayer', tint: 't2',
+      sub: 'Pray Dhuhr (4 rak’ah) one movement at a time.',
+      steps: [
+        { t: 'Niyyah and Takbir', fig: 'stand', b: 'Face the Qibla. Intend in your heart to pray Dhuhr, four rak’ah, for Allah. Raise your hands to your shoulders or ears and say the opening takbir. Then place the right hand over the left on your chest.',
+          ar: 'ٱللَّهُ أَكْبَرُ', tr: 'Allahu Akbar', en: 'Allah is the Greatest' },
+        { t: 'Recite Al-Fatihah', fig: 'stand', b: 'Standing, recite Surah Al-Fatihah. In the first two rak’ah, add a short surah after it. Dhuhr and Asr are recited silently.',
+          ar: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ\nٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nمَـٰلِكِ يَوْمِ ٱلدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ\nصِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+          tr: 'Bismillahir-Rahmanir-Rahim\nAlhamdu lillahi Rabbil-’alamin\nAr-Rahmanir-Rahim\nMaliki yawmid-din\nIyyaka na’budu wa iyyaka nasta’in\nIhdinas-siratal-mustaqim\nSiratal-ladhina an’amta ’alayhim, ghayril-maghdubi ’alayhim wa lad-dallin',
+          en: 'Praise belongs to Allah, Lord of all worlds, the Most Gracious, the Most Merciful, Master of the Day of Judgment. You alone we worship and You alone we ask for help. Guide us on the straight path.' },
+        { t: 'Ruku’ (bowing)', fig: 'ruku', b: 'Say Allahu Akbar and bow. Keep your back flat, hands on your knees. Say the tasbih three times.',
+          ar: 'سُبْحَانَ رَبِّيَ ٱلْعَظِيمِ', tr: 'Subhana Rabbiyal ’Azim', en: 'Glory to my Lord, the Almighty' },
+        { t: 'I’tidal (standing up)', fig: 'rise', b: 'Rise from bowing, raising your hands, and say the first phrase. Stand upright, then say the second.',
+          ar: 'سَمِعَ ٱللَّهُ لِمَنْ حَمِدَهُ\nرَبَّنَا لَكَ ٱلْحَمْدُ', tr: 'Sami’allahu liman hamidah\nRabbana lakal hamd', en: 'Allah hears those who praise Him.\nOur Lord, all praise is Yours.' },
+        { t: 'Sujud (prostration)', fig: 'sujud', b: 'Say Allahu Akbar and go down. Seven parts touch the ground: forehead with nose, both palms, both knees, and the toes of both feet. Say the tasbih three times.',
+          ar: 'سُبْحَانَ رَبِّيَ ٱلْأَعْلَىٰ', tr: 'Subhana Rabbiyal A’la', en: 'Glory to my Lord, the Most High' },
+        { t: 'Sit between the two sujud', fig: 'sit', b: 'Say Allahu Akbar and sit up calmly, resting on your left foot.',
+          ar: 'رَبِّ ٱغْفِرْ لِي وَٱرْحَمْنِي', tr: 'Rabbigh-fir li warhamni', en: 'My Lord, forgive me and have mercy on me.' },
+        { t: 'Second sujud, then rise', fig: 'sujud', b: 'Say Allahu Akbar and prostrate again with the same tasbih. That finishes one rak’ah. Rise for the second, repeat steps 2 to 6, then sit for the first tashahhud. Stand for the third and fourth rak’ah, reciting Al-Fatihah only.' },
+        { t: 'Final tashahhud and salam', fig: 'sit', b: 'In the last sitting, recite the tashahhud and send blessings on the Prophet. Then turn your head right and say the salam, then left and say it again.',
+          ar: 'ٱلتَّحِيَّاتُ ٱلْمُبَارَكَاتُ ٱلصَّلَوَاتُ ٱلطَّيِّبَاتُ لِلَّهِ\nٱلسَّلَامُ عَلَيْكَ أَيُّهَا ٱلنَّبِيُّ وَرَحْمَةُ ٱللَّهِ وَبَرَكَاتُهُ\nٱلسَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ ٱللَّهِ ٱلصَّالِحِينَ\nأَشْهَدُ أَنْ لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّهِ\nٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ\n\nٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّهِ',
+          tr: 'At-tahiyyatul-mubarakatus-salawatut-tayyibatu lillah\nAs-salamu ’alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh\nAs-salamu ’alayna wa ’ala ’ibadillahis-salihin\nAsh-hadu an la ilaha illallah wa ash-hadu anna Muhammadan rasulullah\nAllahumma salli ’ala Muhammad wa ’ala ali Muhammad\n\nAs-salamu ’alaykum wa rahmatullah',
+          en: 'Greetings, blessings and good words are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah and that Muhammad is His messenger.' }
+      ]
+    },
+    adhkar: {
+      title: 'Dua & Adhkar', cur: 'After-prayer Dhikr', art: 'beads', tint: 't3',
+      sub: 'Dhikr after salah and short daily duas.',
+      steps: [
+        { t: 'Seek forgiveness', fig: 'beads', b: 'After the salam, say this three times, then the short dua of peace.',
+          ar: 'أَسْتَغْفِرُ ٱللَّهَ\n\nٱللَّهُمَّ أَنْتَ ٱلسَّلَامُ وَمِنْكَ ٱلسَّلَامُ، تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ',
+          tr: 'Astaghfirullah\n\nAllahumma antas-salam wa minkas-salam, tabarakta ya dhal-jalali wal-ikram',
+          en: 'I seek forgiveness from Allah.\n\nO Allah, You are Peace and from You comes peace. Blessed are You, Owner of majesty and honour.',
+          count: { name: 'Astaghfirullah', ar: 'أَسْتَغْفِرُ ٱللَّهَ', target: 3 } },
+        { t: 'SubhanAllah, 33 times', fig: 'beads', b: 'Say it 33 times. Use the Dhikr counter to keep count.',
+          ar: 'سُبْحَانَ ٱللَّهِ', tr: 'SubhanAllah', en: 'Glory be to Allah',
+          count: { name: 'Subhanallah', ar: 'سُبْحَانَ ٱللَّهِ', target: 33 } },
+        { t: 'Alhamdulillah, 33 times', fig: 'beads', b: 'Say it 33 times.',
+          ar: 'ٱلْحَمْدُ لِلَّهِ', tr: 'Alhamdulillah', en: 'All praise is for Allah',
+          count: { name: 'Alhamdulillah', ar: 'ٱلْحَمْدُ لِلَّهِ', target: 33 } },
+        { t: 'Allahu Akbar, 34 times', fig: 'beads', b: 'Say it 34 times, which makes 100 together with the two above.',
+          ar: 'ٱللَّهُ أَكْبَرُ', tr: 'Allahu Akbar', en: 'Allah is the Greatest',
+          count: { name: 'Allahu Akbar', ar: 'ٱللَّهُ أَكْبَرُ', target: 34 } },
+        { t: 'Complete the hundred', fig: 'beads', b: 'Many people finish with this line.',
+          ar: 'لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+          tr: 'La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa ’ala kulli shay’in qadir',
+          en: 'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things.' },
+        { t: 'Before and after eating', fig: 'heart', b: 'Before the first bite, say Bismillah. When you finish, say:',
+          ar: 'ٱلْحَمْدُ لِلَّهِ ٱلَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',
+          tr: 'Alhamdu lillahil-ladhi at’amana wa saqana wa ja’alana muslimin',
+          en: 'All praise is for Allah who fed us, gave us drink and made us Muslims.' },
+        { t: 'Before sleeping', fig: 'heart', b: 'Lying down on your right side, say:',
+          ar: 'بِٱسْمِكَ ٱللَّهُمَّ أَمُوتُ وَأَحْيَا', tr: 'Bismika Allahumma amutu wa ahya', en: 'In Your name, O Allah, I die and I live.' }
+      ]
+    }
+  };
+  var ORDER = ['wudu', 'dhuhr', 'adhkar'];
+
+  /* ---------- figures ---------- */
+  function figSvg(name) {
+    var head = function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="8" fill="currentColor" stroke="none"/>'; };
+    var open = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var ground = '<path d="M8 95H92" stroke-width="3" opacity="0.35"/>';
+    var body = '';
+    if (name === 'stand') body = head(50, 16) + '<path d="M50 27V62M50 62L42 94M50 62L58 94M50 36L38 47L57 49"/>' + ground;
+    else if (name === 'rise') body = head(50, 16) + '<path d="M50 27V62M50 62L42 94M50 62L58 94M50 36L40 64M50 36L60 64"/>' + ground;
+    else if (name === 'ruku') body = head(86, 42) + '<path d="M36 56L76 45M36 56V94M74 47L42 76"/>' + ground;
+    else if (name === 'sujud') body = head(82, 84) + '<path d="M70 76L44 56L33 88L12 91M70 76L82 93"/>' + ground;
+    else if (name === 'sit') body = head(46, 20) + '<path d="M46 31V74L70 84L40 90M46 42L60 66L66 78"/>' + ground;
+    else if (name === 'drop') body = '<path d="M50 10S76 40 76 62a26 26 0 0 1-52 0C24 40 50 10 50 10z"/><path d="M38 64a12 12 0 0 0 10 12" opacity="0.6"/><path d="M84 30s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z" stroke-width="3"/>';
+    else if (name === 'heart') body = '<path d="M50 84S16 62 16 38a17 17 0 0 1 34-4 17 17 0 0 1 34 4c0 24-34 46-34 46z"/>';
+    else if (name === 'beads') {
+      var c = '';
+      for (var i = 0; i < 9; i++) { var a = (i / 9) * Math.PI * 2 - Math.PI / 2; c += '<circle cx="' + (50 + 34 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 34 * Math.sin(a)).toFixed(1) + '" r="6.5" fill="currentColor" stroke="none"/>'; }
+      body = c + '<path d="M50 84V96" stroke-width="4"/><circle cx="50" cy="94" r="3" fill="currentColor" stroke="none"/>';
+    }
+    return open + body + '</svg>';
+  }
+  function artSvg(name) {
+    var open = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    if (name === 'wudu') return open + '<path d="M24 8S40 26 40 38a16 16 0 0 1-32 0C8 26 24 8 24 8z"/><path d="M50 92V66a16 16 0 0 1 32 0v26z"/><path d="M86 94V50M86 50l-4-8 4-6 4 6z"/><path d="M42 92H94" opacity="0.4"/>' + '</svg>';
+    if (name === 'prayer') return figSvg('ruku').replace('viewBox="0 0 100 100"', 'viewBox="0 0 100 100"');
+    return figSvg('beads');
+  }
+
+  /* ---------- prayer time maths (sun position method) ---------- */
+  var R = Math.PI / 180;
+  function sin(d) { return Math.sin(d * R); } function cos(d) { return Math.cos(d * R); } function tan(d) { return Math.tan(d * R); }
+  function asin(x) { return Math.asin(x) / R; } function acos(x) { return Math.acos(Math.max(-1, Math.min(1, x))) / R; }
+  function atan2(y, x) { return Math.atan2(y, x) / R; } function acot(x) { return Math.atan(1 / x) / R; }
+  function fixA(a) { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }
+  function fixH(h) { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; }
+  function julian(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function sunPos(jd) {
+    var D = jd - 2451545.0, g = fixA(357.529 + 0.98560028 * D), q = fixA(280.459 + 0.98564736 * D);
+    var L = fixA(q + 1.915 * sin(g) + 0.020 * sin(2 * g)), e = 23.439 - 0.00000036 * D;
+    var RA = fixH(atan2(cos(e) * sin(L), cos(L)) / 15);
+    return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - RA };
+  }
+  function calc(y, m, d, c, asrFactor) {
+    var jd = julian(y, m, d) - c.lng / 360;
+    function mid(t) { return fixH(12 - sunPos(jd + t).eqt); }
+    function ang(a, t, ccw) {
+      var decl = sunPos(jd + t).decl;
+      var x = (-sin(a) - sin(decl) * sin(c.lat)) / (cos(decl) * cos(c.lat));
+      var dt = acos(x) / 15;
+      return mid(t) + (ccw ? -dt : dt);
+    }
+    function asr(f, t) { var decl = sunPos(jd + t).decl; return ang(-acot(f + tan(Math.abs(c.lat - decl))), t, false); }
+    var o = {};
+    o.fajr = ang(c.fajr, 5 / 24, true);
+    o.sunrise = ang(0.833, 6 / 24, true);
+    o.dhuhr = mid(12 / 24);
+    o.asr = asr(asrFactor, 13 / 24);
+    o.maghrib = ang(0.833, 18 / 24, false);
+    o.isha = c.ishaMin ? o.maghrib + c.ishaMin / 60 : ang(c.isha, 18 / 24, false);
+    var adj = c.tz - c.lng / 15;
+    for (var k in o) o[k] += adj;
+    o.dhuhr += 1 / 60; o.maghrib += 1 / 60;
+    return o;
+  }
+  function fmt(h) {
+    var m = Math.round(h * 60), hh = Math.floor(m / 60) % 24, mm = m % 60, ap = hh >= 12 ? 'PM' : 'AM';
+    hh = hh % 12; if (hh === 0) hh = 12;
+    return hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function key(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+
+  /* ---------- state ---------- */
+  var S;
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function todayLocal() { return new Date().toLocaleDateString('en-CA'); }
+  function mkC(name, ar, target) { return { id: uid(), name: name, ar: ar || '', count: 0, target: target, laps: 0, total: 0, day: todayLocal(), dayN: 0 }; }
+  function remDefaults() { return { on: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, before: 0, sal: { on: false, time: '20:00', mode: 'daily' } }; }
+  function defaults() {
+    var cs = [mkC('Subhanallah', 'سُبْحَانَ ٱللَّهِ', 33), mkC('Alhamdulillah', 'ٱلْحَمْدُ لِلَّهِ', 33), mkC('Allahu Akbar', 'ٱللَّهُ أَكْبَرُ', 34),
+      mkC('Astaghfirullah', 'أَسْتَغْفِرُ ٱللَّهَ', 100), mkC('La ilaha illallah', 'لَا إِلَـٰهَ إِلَّا ٱللَّهُ', 100)];
+    return { name: '', city: 'tawau', asr: 1, theme: 'auto', sound: true, vibrate: true, done: {}, pos: {}, last: 'dhuhr', counters: cs, active: cs[0].id, rem: remDefaults() };
+  }
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { S = null; }
+    if (!S || !Array.isArray(S.counters) || !S.counters.length) S = defaults();
+    if (!CITIES[S.city]) S.city = 'tawau';
+    if (!S.done) S.done = {}; if (!S.pos) S.pos = {};
+    if (!S.rem || !S.rem.on || !S.rem.sal) S.rem = remDefaults();
+    if (!LESSONS[S.last]) S.last = 'dhuhr';
+    if (!S.counters.some(function (c) { return c.id === S.active; })) S.active = S.counters[0].id;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function applyTheme() {
+    var r = document.documentElement;
+    if (S.theme === 'light' || S.theme === 'dark') r.setAttribute('data-theme', S.theme); else r.removeAttribute('data-theme');
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function city() { return CITIES[S.city]; }
+  function cityNow() {
+    var d = new Date(Date.now() + city().tz * 3600000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600 };
+  }
+  function timesFor(now, plus) {
+    var dt = new Date(Date.UTC(now.y, now.m - 1, now.d + (plus || 0)));
+    return calc(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), city(), S.asr);
+  }
+  function nextPrayer(t, now) {
+    for (var i = 0; i < 5; i++) if (t[PR[i].k] > now.h) return { i: i, mins: Math.round((t[PR[i].k] - now.h) * 60) };
+    var tm = timesFor(now, 1);
+    return { i: 0, mins: Math.round((24 - now.h + tm.fajr) * 60), tomorrow: true };
+  }
+  function inText(mins) { var h = Math.floor(mins / 60), m = mins % 60; return h > 0 ? h + 'h ' + m + 'm' : m + ' min'; }
+  function doneList(now) { return S.done[key(now.y, now.m, now.d)] || []; }
+
+  /* ---------- views ---------- */
+  var route = 'home';
+  var lesson = { id: null, idx: 0, finished: false };
+  var armed = { reset: false, del: false };
+  var C = function () { return S.counters.filter(function (c) { return c.id === S.active; })[0]; };
+  function rollDay(c) { var d = todayLocal(); if (c.day !== d) { c.day = d; c.dayN = 0; } }
+  function lessonState(id) {
+    var N = LESSONS[id].steps.length, p = S.pos[id] || 0;
+    return { N: N, p: p, pct: Math.round(p / N * 100), label: p >= N ? 'Completed' : 'Step ' + (p + 1) + '/' + N };
+  }
+
+  function skyFor(t, h) {
+    if (h < t.fajr) return 'night';
+    if (h < t.sunrise) return 'dawn';
+    if (h < t.dhuhr) return 'morning';
+    if (h < t.asr) return 'noon';
+    if (h < t.maghrib) return 'late';
+    if (h < t.isha) return 'dusk';
+    return 'night';
+  }
+  function arcSvg(t, h, sky) {
+    var day = h >= t.sunrise && h < t.maghrib, f;
+    if (day) f = (h - t.sunrise) / (t.maghrib - t.sunrise);
+    else {
+      var span = 24 - t.maghrib + t.sunrise, el = h >= t.maghrib ? h - t.maghrib : h + 24 - t.maghrib;
+      f = el / span;
+    }
+    f = Math.max(0, Math.min(1, f));
+    var x = (100 - 80 * Math.cos(Math.PI * f)).toFixed(1), y = (92 - 80 * Math.sin(Math.PI * f)).toFixed(1);
+    var stars = (sky === 'night' || sky === 'dawn' || sky === 'dusk') ? '<g fill="currentColor"><circle cx="34" cy="30" r="1.4"/><circle cx="62" cy="14" r="1"/><circle cx="150" cy="22" r="1.4"/><circle cx="176" cy="48" r="1"/><circle cx="118" cy="10" r="1"/></g>' : '';
+    var orb;
+    if (day) {
+      var sc = (sky === 'noon' || sky === 'late') ? '#FFFFFF' : '#FFD25E';
+      orb = '<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + sc + '" opacity="0.3"/><circle cx="' + x + '" cy="' + y + '" r="9" fill="' + sc + '"/>';
+    } else {
+      orb = '<g transform="translate(' + x + ' ' + y + ')"><mask id="moonCut"><rect x="-12" y="-12" width="24" height="24" fill="#fff"/><circle cx="4.5" cy="-3" r="7.5" fill="#000"/></mask><circle r="9.5" fill="#F3F0FF" mask="url(#moonCut)"/></g>';
+    }
+    return '<svg class="arc" viewBox="0 0 200 100" aria-hidden="true"><path d="M20 92A80 80 0 0 1 180 92" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="2 5"/><path d="M6 92H194" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>' + stars + orb + '</svg>';
+  }
+
+  function viewHome() {
+    var now = cityNow(), t = timesFor(now), done = doneList(now), nx = nextPrayer(t, now);
+    var L = LESSONS[S.last], ls = lessonState(S.last), sky = skyFor(t, now.h), np = PR[nx.i];
+    var nt = nx.tomorrow ? timesFor(now, 1).fajr : t[np.k];
+    var dateTxt = new Date(Date.UTC(now.y, now.m - 1, now.d)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    var ackCard = ACK ? '' : '<section class="card ack"><b>Before you start</b><p>This app is a learning aid and does not replace a qualified teacher. Prayer times are calculated and may differ slightly from your mosque. The voice is a computer voice, and the Arabic should be checked with a teacher.</p><div class="row"><button class="btn" type="button" data-act="ack">I understand</button><button class="btn plain" type="button" data-act="go" data-to="disclaimer">Read more</button></div></section>';
+    var dhikrToday = 0; S.counters.forEach(function (c) { if (c.day === todayLocal()) dhikrToday += c.dayN; });
+    var prs = PR.map(function (p, i) {
+      var isDone = done.indexOf(p.k) > -1;
+      return '<button type="button" class="pr' + (isDone ? ' done' : '') + (nx.i === i && !nx.tomorrow ? ' next' : '') + '" style="--c:' + p.c + ';--cf:' + p.f + '" data-act="toggleP" data-p="' + p.k + '" aria-pressed="' + isDone + '" aria-label="' + p.n + ' ' + fmt(t[p.k]) + (isDone ? ', prayed' : ', mark as prayed') + '">' +
+        '<span class="bub"><svg class="ic"><use href="#' + p.ic + '"/></svg>' + (isDone ? '<i class="bd"><svg class="ic"><use href="#i-check"/></svg></i>' : '') + '</span><b>' + p.n + '</b><span class="tm">' + fmt(t[p.k]) + '</span></button>';
+    }).join('');
+    var rail = ORDER.map(function (id, i) {
+      var l = LESSONS[id], s = lessonState(id);
+      return '<article class="lc"><div class="art ' + l.tint + '">' + artSvg(l.art) + '</div><h3>' + (i + 1) + '. ' + esc(l.title) + '</h3><p>' + esc(l.sub) + '</p>' +
+        '<button class="btn block" type="button" data-act="openLesson" data-id="' + id + '">' + (s.p === 0 ? 'Start Lesson' : s.p >= s.N ? 'Review' : 'Continue') + '</button></article>';
+    }).join('');
+    return '<div class="stack">' +
+      '<p class="hello"><span>' + dateTxt + '</span><b>Assalamu Alaikum' + (S.name ? ', ' + esc(S.name) : '') + '</b></p>' +
+      ackCard +
+      '<section class="hero sky-' + sky + '" aria-label="Next prayer">' + arcSvg(t, now.h, sky) +
+      '<span class="eyebrow-h">' + (nx.tomorrow ? 'Next prayer · tomorrow' : 'Next prayer') + '</span>' +
+      '<h2 class="hero-n">' + np.n + '</h2><p class="hero-t">' + fmt(nt) + '</p>' +
+      '<span class="pill" id="nextTxt">in ' + inText(nx.mins) + ' · ' + esc(city().n.split(',')[0]) + '</span></section>' +
+      '<section class="card" aria-label="Today’s prayers"><div class="pc-h"><h2 class="sec-h">Today’s prayers</h2><span class="count-pill">' + done.length + '/5</span></div>' +
+      '<div class="prs">' + prs + '</div>' +
+      '<div class="meter"><div class="bar-t"><i style="width:' + (done.length / 5 * 100) + '%"></i></div></div>' +
+      '<p class="note" style="margin-top:10px">Tap a prayer when you have prayed it.</p></section>' +
+      '<div class="tiles"><button type="button" class="tile t2" data-act="pray" data-p="' + np.k + '"><span class="tile-ic"><svg class="ic"><use href="#i-play"/></svg></span><b>Pray along</b><small>Voice guide · ' + np.n + '</small></button>' +
+      '<button type="button" class="tile t3" data-act="go" data-to="dhikr"><span class="tile-ic"><svg class="ic"><use href="#i-beads"/></svg></span><b>Dhikr</b><small>' + dhikrToday + ' today</small></button></div>' +
+      '<section class="stack" style="gap:10px"><h2 class="sec-h">Current lesson</h2>' +
+      '<button class="cur" type="button" data-act="openLesson" data-id="' + S.last + '"><span class="play"><i><svg class="ic"><use href="#i-play"/></svg></i></span>' +
+      '<span class="cur-main"><b>' + esc(L.cur) + ' (' + ls.label + ')</b><span class="cur-row"><span class="bar-t"><i style="width:' + Math.max(ls.pct, 8) + '%"></i></span><span>' + (ls.p >= ls.N ? 'Review' : 'Resume lesson') + '</span></span></span></button></section>' +
+      '<section class="stack" style="gap:10px"><h2 class="sec-h">Your journey</h2><div class="rail">' + rail + '</div></section>' +
+      '</div>';
+  }
+
+  function viewLearn() {
+    var rows = ORDER.map(function (id) {
+      var l = LESSONS[id], s = lessonState(id);
+      return '<article class="card lrow"><div class="art ' + l.tint + '">' + artSvg(l.art) + '</div><div class="lrow-main"><h3>' + esc(l.title) + '</h3><p>' + esc(l.sub) + '</p>' +
+        '<div class="cur-row"><span class="bar-t"><i style="width:' + s.pct + '%"></i></span><span>' + s.label + '</span></div>' +
+        '<button class="btn" type="button" data-act="openLesson" data-id="' + id + '" style="align-self:flex-start">' + (s.p === 0 ? 'Start Lesson' : s.p >= s.N ? 'Review' : 'Continue') + '</button></div></article>';
+    }).join('');
+    var pa = PR.map(function (p) { return '<button type="button" data-act="pray" data-p="' + p.k + '">' + p.n + '</button>'; }).join('');
+    return '<div class="stack"><h2 class="greet"><small>Lessons</small>Learn at your own pace</h2>' +
+      '<section class="card stack" style="gap:10px"><div><h3 class="sec-h">Pray along</h3><p class="note" style="margin-top:2px">Press play once. The app moves through the whole prayer by itself, shows each posture and says every takbir and recitation aloud, so you can follow without touching the screen.</p></div><div class="seg">' + pa + '</div></section>' + rows +
+      '<p class="note">Details of prayer can differ a little between schools of thought. Confirm anything you are unsure about with your teacher or local imam. Qunut in Fajr and optional duas are not included.</p></div>';
+  }
+
+  function viewLesson() {
+    var L = LESSONS[lesson.id], N = L.steps.length;
+    if (lesson.finished) {
+      return '<div class="stack"><section class="card done-card"><span class="bub"><svg class="ic" style="width:32px;height:32px;stroke-width:2.4"><use href="#i-check"/></svg></span>' +
+        '<h2 class="step-t">Lesson complete</h2><p class="step-b">You finished ' + esc(L.title) + '. Review it any time.</p>' +
+        '<div class="row"><button class="btn plain" type="button" data-act="restart">Review again</button><button class="btn" type="button" data-act="go" data-to="learn">All lessons</button></div></section></div>';
+    }
+    var s = L.steps[lesson.idx];
+    var say = '';
+    if (s.ar) say += '<p class="ar" lang="ar" dir="rtl">' + esc(s.ar) + '</p>';
+    if (s.tr) say += '<p class="tr">' + esc(s.tr) + '</p>';
+    if (s.en) say += '<p class="en">' + esc(s.en) + '</p>';
+    var cnt = s.count ? '<button class="btn plain block" type="button" data-act="openCounter" data-i="' + lesson.idx + '">Open counter (' + s.count.target + '×)</button>' : '';
+    return '<div class="stack"><div class="lhead"><span class="eyebrow">' + esc(L.cur) + ' · Step ' + (lesson.idx + 1) + ' of ' + N + '</span>' +
+      '<div class="meter" style="margin:0"><div class="bar-t"><i style="width:' + ((lesson.idx + 1) / N * 100) + '%"></i></div></div></div>' +
+      '<div class="fig ' + L.tint + '">' + figSvg(s.fig) + '</div>' +
+      '<h2 class="step-t">' + esc(s.t) + '</h2><p class="step-b">' + esc(s.b) + '</p>' +
+      (say ? '<section class="card say">' + say + '</section>' : '') + cnt +
+      '<div class="lnav"><button class="btn plain" type="button" data-act="prev"' + (lesson.idx === 0 ? ' disabled' : '') + '>Previous</button>' +
+      '<button class="btn" type="button" data-act="next">' + (lesson.idx === N - 1 ? 'Finish lesson' : 'Next step') + '</button></div></div>';
+  }
+
+  function viewTimes() {
+    var now = cityNow(), t = timesFor(now), done = doneList(now), nx = nextPrayer(t, now);
+    var opts = Object.keys(CITIES).map(function (k) { return '<option value="' + k + '"' + (k === S.city ? ' selected' : '') + '>' + esc(CITIES[k].n) + '</option>'; }).join('');
+    var rows = '', order = [['fajr', 0], ['sunrise', -1], ['dhuhr', 1], ['asr', 2], ['maghrib', 3], ['isha', 4]];
+    order.forEach(function (o) {
+      var k = o[0], i = o[1];
+      if (i === -1) { rows += '<div class="trow muted"><span class="ti" style="--c:#F6A04D;--cf:#3A2300"><svg class="ic"><use href="#i-sunrise"/></svg></span><span><b>Sunrise</b><small>Fajr ends</small></span><span class="tm">' + fmt(t.sunrise) + '</span><span class="chk"></span></div>'; return; }
+      var p = PR[i], isDone = done.indexOf(p.k) > -1;
+      rows += '<div class="trow' + (nx.i === i && !nx.tomorrow ? ' next' : '') + '"><span class="ti" style="--c:' + p.c + ';--cf:' + p.f + '"><svg class="ic"><use href="#' + p.ic + '"/></svg></span><span><b>' + p.n + '</b><small>' + p.r + ' rak’ah fard</small></span><span class="tm">' + fmt(t[k]) + '</span>' +
+        '<button class="chk" type="button" data-act="toggleP" data-p="' + p.k + '" aria-pressed="' + isDone + '" aria-label="' + p.n + (isDone ? ' prayed' : ' not yet prayed') + '"><svg class="ic"><use href="#i-check"/></svg></button></div>';
+    });
+    return '<div class="stack"><h2 class="greet"><small>Today</small>Prayer Times</h2>' +
+      '<div class="field"><label class="eyebrow" for="citySel">City</label><select id="citySel" data-change="city">' + opts + '</select></div>' +
+      '<div class="field"><span class="eyebrow">Asr calculation</span><div class="seg"><button type="button" data-act="asr" data-v="1" aria-pressed="' + (S.asr === 1) + '">Standard (Shafi’i)</button><button type="button" data-act="asr" data-v="2" aria-pressed="' + (S.asr === 2) + '">Hanafi</button></div></div>' +
+      '<section class="card">' + rows + '</section>' +
+      '<p class="note">Times are calculated from the sun’s position for your city, so they can differ by a few minutes from your local mosque or official timetable. Tap the circle once you have prayed.</p></div>';
+  }
+
+  function viewDhikr() {
+    var c = C(); rollDay(c);
+    var chips = S.counters.map(function (k) {
+      return '<button type="button" class="chip" data-act="pick" data-cid="' + k.id + '" aria-current="' + (k.id === S.active) + '"><span>' + esc(k.name) + '</span><small>' + k.count + '</small></button>';
+    }).join('') + '<button type="button" class="chip add" data-act="showAdd">+ New</button>';
+    var tg = [33, 99, 100].map(function (n) { return '<button type="button" data-act="target" data-t="' + n + '" aria-pressed="' + (c.target === n) + '">' + n + '</button>'; }).join('') +
+      '<button type="button" data-act="target" data-t="0" aria-pressed="' + (c.target === 0) + '">Open</button>' +
+      '<input type="number" id="customT" min="1" max="100000" inputmode="numeric" placeholder="Other" aria-label="Custom target" data-change="customT" value="' + ([33, 99, 100, 0].indexOf(c.target) > -1 ? '' : c.target) + '">';
+    return '<div class="stack"><nav class="chips" aria-label="Your counters">' + chips + '</nav>' +
+      '<form class="addform" id="addForm" hidden><input type="text" id="newName" placeholder="Counter name, e.g. Salawat" maxlength="40" aria-label="New counter name"><button class="btn" type="submit">Add</button><button class="btn plain" type="button" data-act="hideAdd">Cancel</button></form>' +
+      '<section class="counter"><p class="ar-big" id="dAr" lang="ar" dir="rtl"' + (c.ar ? '' : ' hidden') + '>' + esc(c.ar || '') + '</p><p class="cname" id="dName">' + esc(c.name) + '</p>' +
+      '<button class="tap" id="tap" type="button" data-act="tap" aria-label="Count one"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:#F2B33D"/></linearGradient></defs><circle class="ring-t" cx="100" cy="100" r="92"/><circle class="ring-p" id="prog" cx="100" cy="100" r="92" style="stroke-dasharray:' + RING + ';stroke-dashoffset:' + RING * (1 - (c.target > 0 ? Math.min(1, c.count / c.target) : 0)) + '"/></svg>' +
+      '<span class="tap-in"><span class="count" id="dCount">' + c.count + '</span><span class="of" id="dOf">' + (c.target > 0 ? 'of ' + c.target : 'no target') + '</span></span></button>' +
+      '<div class="row"><button class="btn plain" type="button" data-act="undo">Undo one</button><button class="btn plain" type="button" data-act="resetC" id="resetC">' + (armed.reset ? 'Tap again to reset' : 'Reset') + '</button></div></section>' +
+      '<section class="stats"><div class="stat"><b id="dLaps">' + c.laps + '</b><span>Rounds</span></div><div class="stat"><b id="dDay">' + c.dayN + '</b><span>Today</span></div><div class="stat"><b id="dTot">' + c.total + '</b><span>All time</span></div></section>' +
+      '<section><p class="eyebrow" style="margin-bottom:8px">Count up to</p><div class="seg">' + tg + '</div></section>' +
+      '<details><summary>Edit this counter</summary><div class="panel"><div class="inline"><input type="text" id="renameInput" maxlength="40" aria-label="Counter name" value="' + esc(c.name) + '"><button class="btn" type="button" data-act="rename">Save name</button></div>' +
+      '<button class="btn danger" type="button" data-act="delC"' + (S.counters.length < 2 ? ' disabled' : '') + '>' + (armed.del ? 'Tap again to delete' : 'Delete this counter') + '</button></div></details>' +
+      '<p class="note">Tap the ring, or press Space or Enter. Arrow Down undoes one.</p></div>';
+  }
+
+  function viewProfile() {
+    var now = cityNow(), bars = '', total = 0;
+    for (var i = 6; i >= 0; i--) {
+      var dt = new Date(Date.UTC(now.y, now.m - 1, now.d - i)), k = key(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+      var n = (S.done[k] || []).length; total += n;
+      bars += '<div class="wk' + (n ? '' : ' empty') + '"><em>' + n + '</em><i style="height:' + (n ? n / 5 * 70 : 4) + 'px"></i><span>' + dt.toLocaleDateString('en-GB', { weekday: 'narrow', timeZone: 'UTC' }) + '</span></div>';
+    }
+    var allD = 0; S.counters.forEach(function (c) { allD += c.total; });
+    var th = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(function (x) { return '<button type="button" data-act="theme" data-v="' + x[0] + '" aria-pressed="' + (S.theme === x[0]) + '">' + x[1] + '</button>'; }).join('');
+    return '<div class="stack"><h2 class="greet"><small>Profile</small>' + (S.name ? esc(S.name) : 'Your progress') + '</h2>' +
+      '<section class="card stack" style="gap:12px"><div><span class="eyebrow">Prayers marked this week</span><p style="font-size:22px;font-weight:700">' + total + ' <span style="font-size:13px;font-weight:400;color:var(--muted)">of 35</span></p></div><div class="week">' + bars + '</div></section>' +
+      '<section class="card mini"><div><span class="eyebrow">Dhikr counted, all time</span><br><b>' + allD + '</b></div></section>' +
+      '<section class="field"><label class="eyebrow" for="nameIn">Your name</label><div class="inline"><input type="text" id="nameIn" maxlength="30" placeholder="Shown in your greeting" value="' + esc(S.name) + '"><button class="btn" type="button" data-act="saveName">Save</button></div></section>' +
+      '<section class="field"><span class="eyebrow">Theme</span><div class="seg">' + th + '</div></section>' +
+      '<section class="card"><label class="toggle"><span>Click sound</span><input type="checkbox" data-change="sound"' + (S.sound ? ' checked' : '') + '></label>' +
+      '<label class="toggle"><span>Vibration, if your phone allows it</span><input type="checkbox" data-change="vibrate"' + (S.vibrate ? ' checked' : '') + '></label></section>' +
+      '<section class="card stack rem" style="gap:10px"><span class="eyebrow">Reminders</span>' +
+      PR.map(function (p) { return '<label class="toggle"><span>' + p.n + '</span><input type="checkbox" data-change="remP" data-p="' + p.k + '"' + (S.rem.on[p.k] ? ' checked' : '') + '></label>'; }).join('') +
+      '<div class="field"><span class="eyebrow">Remind me</span><div class="seg">' + [[0, 'On time'], [5, '5 min'], [10, '10 min'], [15, '15 min']].map(function (x) { return '<button type="button" data-act="remBefore" data-v="' + x[0] + '" aria-pressed="' + (S.rem.before === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<label class="toggle"><span>Salawat reminder</span><input type="checkbox" data-change="salOn"' + (S.rem.sal.on ? ' checked' : '') + '></label>' +
+      (S.rem.sal.on ? '<div class="inline"><input type="time" id="salTime" data-change="salTime" aria-label="Salawat reminder time" value="' + S.rem.sal.time + '"><div class="seg">' + [['daily', 'Every day'], ['friday', 'Fridays']].map(function (x) { return '<button type="button" data-act="salMode" data-v="' + x[0] + '" aria-pressed="' + (S.rem.sal.mode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '') +
+      '<p class="note">' + (LN() ? 'Reminders arrive as notifications, even when the app is closed. Allow notifications if your phone asks.' : 'Notifications are sent by the Android app. In a web browser these settings are saved but no notification is shown.') + '</p></section>' +
+      '<section class="card links"><span class="eyebrow">About</span>' +
+      ['about', 'disclaimer', 'privacy'].map(function (k) { return '<button type="button" class="lk" data-act="go" data-to="' + k + '"><span>' + LEGAL[k].t + '</span><svg class="ic"><use href="#i-next"/></svg></button>'; }).join('') + '</section>' +
+      '<p class="note">Everything is saved on this device only. Nothing is sent to us.</p></div>';
+  }
+
+
+
+  /* ---------- reminders (delivered by the Android app) ---------- */
+  function LN() { try { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; } catch (e) { return null; } }
+  var remTimer = 0;
+  function scheduleSoon() { clearTimeout(remTimer); remTimer = setTimeout(scheduleReminders, 400); }
+  function scheduleReminders() {
+    var ln = LN(); if (!ln) return;
+    var anyOn = PR.some(function (p) { return S.rem.on[p.k]; }) || S.rem.sal.on;
+    ln.getPending().then(function (r) { return r.notifications && r.notifications.length ? ln.cancel({ notifications: r.notifications.map(function (n) { return { id: n.id }; }) }) : null; }).then(function () {
+      if (!anyOn) return;
+      return ln.checkPermissions().then(function (pm) { return pm.display === 'granted' ? pm : ln.requestPermissions(); }).then(function (pm) {
+        if (pm.display !== 'granted') return;
+        var c = city(), now = cityNow(), list = [], nowMs = Date.now();
+        var atMs = function (y, m, d, h) { return Date.UTC(y, m - 1, d) + Math.round(h * 3600000) - c.tz * 3600000; };
+        for (var day = 0; day < 7; day++) {
+          var dt = new Date(Date.UTC(now.y, now.m - 1, now.d + day)), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+          var t = calc(y, m, d, c, S.asr);
+          PR.forEach(function (p, i) {
+            if (!S.rem.on[p.k]) return;
+            var when = atMs(y, m, d, t[p.k]) - S.rem.before * 60000;
+            if (when > nowMs + 5000) list.push({ id: day * 10 + i + 1, title: S.rem.before ? p.n + ' in ' + S.rem.before + ' minutes' : 'Time for ' + p.n, body: p.n + ' ' + fmt(t[p.k]) + ' · ' + c.n, schedule: { at: new Date(when), allowWhileIdle: true } });
+          });
+          if (S.rem.sal.on && (S.rem.sal.mode === 'daily' || dt.getUTCDay() === 5)) {
+            var hm = S.rem.sal.time.split(':'), when2 = atMs(y, m, d, (+hm[0]) + (+hm[1]) / 60);
+            if (when2 > nowMs + 5000) list.push({ id: 1000 + day, title: 'Send salawat', body: 'Allahumma salli ala Muhammad wa ala ali Muhammad', schedule: { at: new Date(when2), allowWhileIdle: true } });
+          }
+        }
+        return list.length ? ln.schedule({ notifications: list }) : null;
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- legal pages ---------- */
+  var APP_NAME = 'Learn Prayer by Nur Salah';
+  var CONTACT_EMAIL = '';
+  var ACK = false;
+  try { ACK = localStorage.getItem('nur-salah-ack') === '1'; } catch (e) {}
+  var LEGAL = {
+    about: { t: 'About this app', h:
+      '<p>' + APP_NAME + ' helps you learn how to pray, keep track of your five daily prayers and count dhikr. It shows prayer times, step-by-step lessons for wudu and salah, a spoken Pray Along guide and a tasbih counter.</p>' +
+      '<p>It is made by an independent developer. It is not affiliated with any mosque, school of thought, scholar or other prayer app.</p>' +
+      '<p class="note">Version 1.0</p>' },
+    disclaimer: { t: 'Disclaimer', h:
+      '<h3>A learning aid, not a teacher</h3><p>This app is a study aid. It does not replace a qualified teacher, imam or scholar. If you are learning to pray, please have your recitation and movements checked by someone who knows them well.</p>' +
+      '<h3>Check the Arabic</h3><p>The Arabic text, transliteration and meanings were prepared with care but may contain mistakes. Please verify them with a qualified teacher before you rely on them. If you find an error, tell us so it can be fixed.</p>' +
+      '<h3>The voice is not a reciter</h3><p>The Pray Along voice is your phone’s text-to-speech engine. It is a computer voice. It does not follow the rules of tajweed and is not a recitation by a qari. On some phones no Arabic voice is installed, so the app reads the transliteration instead.</p>' +
+      '<h3>Prayer times are calculated</h3><p>Times are worked out on your device for the city you pick, using standard sun-angle methods. They can differ by a few minutes from your local mosque or authority. Please follow your local mosque or religious authority for fasting, prayer and other times.</p>' +
+      '<h3>Differences between schools</h3><p>Scholars differ on some details of prayer. This app shows one common way and does not cover every opinion, for example qunut and optional supplications. Follow the school or teacher you follow.</p>' +
+      '<h3>No guarantee</h3><p>The app is provided as it is, without any warranty. The developer is not responsible for any loss or problem that comes from using it, to the fullest extent the law allows.</p>' },
+    privacy: { t: 'Privacy policy', h:
+      '<p class="note">Last updated: December 2026</p>' +
+      '<h3>The short version</h3><p>We do not collect your personal data. There is no account, no sign-up and no tracking.</p>' +
+      '<h3>What the app stores</h3><p>Your name (if you enter one), the prayers you tick off, your dhikr counts and your settings (city, theme, sound) are saved on your own device. They never leave it. If you clear the app’s data or browser data, they are deleted.</p>' +
+      '<h3>What the app does not do</h3><p>It does not ask for your location, contacts, camera, microphone or files. If you turn on reminders in the Android app, it asks permission to show notifications. The reminders are scheduled on your phone and no server is involved. You choose your city by hand. It has no analytics, no advertising and no in-app purchases in this version.</p>' +
+      '<h3>Fonts and voice</h3><p>The app loads its fonts from Google Fonts, so Google may receive your IP address when it loads them. The Pray Along voice uses the speech engine on your phone. The app does not send any text or audio to us.</p>' +
+      '<h3>Children</h3><p>The app collects no personal information from anyone, including children.</p>' +
+      '<h3>Changes</h3><p>If a later version adds ads, purchases or any data collection, this policy will be updated first and the date above will change.</p>' +
+      (CONTACT_EMAIL ? '<h3>Contact</h3><p>' + esc(CONTACT_EMAIL) + '</p>' : '') }
+  };
+  function viewLegal(r) {
+    var L = LEGAL[r];
+    return '<div class="stack legal"><h2 class="greet"><small>' + APP_NAME + '</small>' + L.t + '</h2><section class="card stack" style="gap:10px">' + L.h + '</section></div>';
+  }
+
+  /* ---------- render ---------- */
+  var app = document.getElementById('app'), back = document.getElementById('back');
+  function render() {
+    var tab = (route.indexOf('lesson-') === 0 || route.indexOf('pray-') === 0) ? 'learn' : (LEGAL[route] ? 'profile' : route), html;
+    if (route.indexOf('pray-') === 0) html = viewPray();
+    else if (route.indexOf('lesson-') === 0) html = viewLesson();
+    else if (route === 'learn') html = viewLearn();
+    else if (route === 'times') html = viewTimes();
+    else if (route === 'dhikr') html = viewDhikr();
+    else if (route === 'profile') html = viewProfile();
+    else if (LEGAL[route]) html = viewLegal(route);
+    else html = viewHome();
+    app.innerHTML = html;
+    back.classList.toggle('on', route.indexOf('lesson-') === 0 || route.indexOf('pray-') === 0 || !!LEGAL[route]);
+    if (route.indexOf('pray-') === 0) { PL.shown = -1; updateGuide(); }
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      if (b.dataset.to === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  var ignoreHash = false;
+  function go(r) {
+    if (PL.state !== 'idle' && r.indexOf('pray-') !== 0) plStop();
+    armed.reset = armed.del = false;
+    route = r;
+    if (r.indexOf('pray-') === 0) {
+      var pk = r.slice(5);
+      if (!prInfo(pk)) route = 'learn'; else if (PL.k !== pk) plInit(pk);
+    }
+    if (r.indexOf('lesson-') === 0) {
+      var id = r.slice(7);
+      if (!LESSONS[id]) { route = 'learn'; }
+      else if (lesson.id !== id) { lesson = { id: id, idx: Math.min(S.pos[id] || 0, LESSONS[id].steps.length - 1), finished: false }; }
+    }
+    render(); window.scrollTo(0, 0);
+    try { if (location.hash.slice(1) !== route) { ignoreHash = true; location.hash = route; } } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () {
+    if (ignoreHash) { ignoreHash = false; return; }
+    var r = location.hash.slice(1) || 'home';
+    if (['home', 'learn', 'times', 'dhikr', 'profile', 'about', 'privacy', 'disclaimer'].indexOf(r) < 0 && r.indexOf('lesson-') !== 0 && r.indexOf('pray-') !== 0) r = 'home';
+    go(r);
+  });
+
+  /* ---------- dhikr actions ---------- */
+  var ctx = null;
+  function blip(done) {
+    if (!S.sound) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      (done ? [660, 990] : [820]).forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.11;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.1);
+      });
+    } catch (e) {}
+  }
+  function buzz(done) { if (!S.vibrate) return; try { if (navigator.vibrate) navigator.vibrate(done ? [40, 50, 40] : 12); } catch (e) {} }
+  function setText(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  function updateDhikr() {
+    var c = C();
+    setText('dCount', c.count); setText('dOf', c.target > 0 ? 'of ' + c.target : 'no target');
+    setText('dLaps', c.laps); setText('dDay', c.dayN); setText('dTot', c.total);
+    var p = document.getElementById('prog'); if (p) p.style.strokeDashoffset = RING * (1 - (c.target > 0 ? Math.min(1, c.count / c.target) : 0));
+    S.counters.forEach(function (k) { var s = document.querySelector('[data-cid="' + k.id + '"] small'); if (s) s.textContent = k.count; });
+  }
+  function doTap() {
+    var c = C(); rollDay(c);
+    c.count++; c.total++; c.dayN++;
+    var done = false;
+    if (c.target > 0 && c.count >= c.target) { c.laps++; c.count = 0; done = true; }
+    blip(done); buzz(done);
+    var t = document.getElementById('tap');
+    if (done && t) { t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse'); }
+    save(); updateDhikr();
+  }
+  function doUndo() {
+    var c = C();
+    if (c.count > 0) c.count--; else if (c.laps > 0 && c.target > 0) { c.laps--; c.count = c.target - 1; } else return;
+    c.total = Math.max(0, c.total - 1); rollDay(c); c.dayN = Math.max(0, c.dayN - 1);
+    save(); updateDhikr();
+  }
+  function findOrMake(spec) {
+    var f = S.counters.filter(function (c) { return c.name.toLowerCase() === spec.name.toLowerCase(); })[0];
+    if (!f) { f = mkC(spec.name, spec.ar, spec.target); S.counters.push(f); }
+    return f;
+  }
+
+  /* ---------- pray along ---------- */
+  var PL = { state: 'idle', k: null, seq: [], i: 0, n: 0, line: 0, rep: 1, token: 0, audio: true, speed: 1, timer: null, shown: -1 };
+  var wake = null;
+
+  var FATIHA = [
+    { ar: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', tr: 'Bismillahir-Rahmanir-Rahim' },
+    { ar: 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ', tr: 'Alhamdu lillahi Rabbil-’alamin' },
+    { ar: 'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', tr: 'Ar-Rahmanir-Rahim' },
+    { ar: 'مَـٰلِكِ يَوْمِ ٱلدِّينِ', tr: 'Maliki yawmid-din' },
+    { ar: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', tr: 'Iyyaka na’budu wa iyyaka nasta’in' },
+    { ar: 'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ', tr: 'Ihdinas-siratal-mustaqim' },
+    { ar: 'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ', tr: 'Siratal-ladhina an’amta ’alayhim, ghayril-maghdubi ’alayhim wa lad-dallin' },
+    { ar: 'آمِينَ', tr: 'Aameen' }
+  ];
+  var IKHLAS = [
+    { ar: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ', tr: 'Qul huwallahu ahad' },
+    { ar: 'ٱللَّهُ ٱلصَّمَدُ', tr: 'Allahus-samad' },
+    { ar: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', tr: 'Lam yalid wa lam yulad' },
+    { ar: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ', tr: 'Wa lam yakun lahu kufuwan ahad' }
+  ];
+  var KAWTHAR = [
+    { ar: 'إِنَّا أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ', tr: 'Inna a’taynakal-kawthar' },
+    { ar: 'فَصَلِّ لِرَبِّكَ وَٱنْحَرْ', tr: 'Fasalli li Rabbika wanhar' },
+    { ar: 'إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ', tr: 'Inna shani’aka huwal-abtar' }
+  ];
+  var TASH = [
+    { ar: 'ٱلتَّحِيَّاتُ ٱلْمُبَارَكَاتُ ٱلصَّلَوَاتُ ٱلطَّيِّبَاتُ لِلَّهِ', tr: 'At-tahiyyatul-mubarakatus-salawatut-tayyibatu lillah' },
+    { ar: 'ٱلسَّلَامُ عَلَيْكَ أَيُّهَا ٱلنَّبِيُّ وَرَحْمَةُ ٱللَّهِ وَبَرَكَاتُهُ', tr: 'As-salamu ’alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh' },
+    { ar: 'ٱلسَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ ٱللَّهِ ٱلصَّالِحِينَ', tr: 'As-salamu ’alayna wa ’ala ’ibadillahis-salihin' },
+    { ar: 'أَشْهَدُ أَنْ لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّهِ', tr: 'Ash-hadu an la ilaha illallah wa ash-hadu anna Muhammadan rasulullah' }
+  ];
+
+  function prInfo(k) { return PR.filter(function (p) { return p.k === k; })[0]; }
+
+  function buildPrayer(k) {
+    var info = prInfo(k), n = info.r, seq = [];
+    var TKB = { ar: 'ٱللَّهُ أَكْبَرُ', tr: 'Allahu Akbar' };
+    var RUKU = { ar: 'سُبْحَانَ رَبِّيَ ٱلْعَظِيمِ', tr: 'Subhana Rabbiyal ’Azim', rep: 3 };
+    var SAM = { ar: 'سَمِعَ ٱللَّهُ لِمَنْ حَمِدَهُ', tr: 'Sami’allahu liman hamidah' };
+    var RAB = { ar: 'رَبَّنَا لَكَ ٱلْحَمْدُ', tr: 'Rabbana lakal hamd' };
+    var SUJ = { ar: 'سُبْحَانَ رَبِّيَ ٱلْأَعْلَىٰ', tr: 'Subhana Rabbiyal A’la', rep: 3 };
+    var SIT = { ar: 'رَبِّ ٱغْفِرْ لِي وَٱرْحَمْنِي', tr: 'Rabbigh-fir li warhamni' };
+    var SAL = { ar: 'ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ', tr: 'Allahumma salli ’ala Muhammad wa ’ala ali Muhammad' };
+    seq.push({ fig: 'stand', rk: 0, t: 'Niyyah and Takbir', say: [TKB],
+      note: 'Face the Qibla. Intend in your heart to pray ' + info.n + ', ' + n + ' rak’ah. Raise your hands, then place the right hand over the left on your chest.' });
+    for (var r = 1; r <= n; r++) {
+      seq.push({ fig: 'stand', rk: r, t: 'Al-Fatihah', note: 'Stand with your hands on your chest.', say: (r > 1 ? [TKB] : []).concat(FATIHA) });
+      if (r <= 2) seq.push({ fig: 'stand', rk: r, t: r === 1 ? 'Surah Al-Ikhlas' : 'Surah Al-Kawthar', note: 'A short surah after Al-Fatihah.', say: r === 1 ? IKHLAS : KAWTHAR });
+      seq.push({ fig: 'ruku', rk: r, t: 'Ruku’ (bowing)', note: 'Bow with a flat back and hands on your knees.', say: [TKB, RUKU] });
+      seq.push({ fig: 'rise', rk: r, t: 'I’tidal (standing up)', note: 'Rise and stand straight.', say: [SAM, RAB] });
+      seq.push({ fig: 'sujud', rk: r, t: 'Sujud (prostration)', note: 'Forehead with nose, palms, knees and toes touch the ground.', say: [TKB, SUJ] });
+      seq.push({ fig: 'sit', rk: r, t: 'Sit between the two sujud', note: 'Sit up calmly.', say: [TKB, SIT] });
+      seq.push({ fig: 'sujud', rk: r, t: 'Second sujud', note: 'Prostrate again.', say: [TKB, SUJ] });
+      if (r === n) {
+        seq.push({ fig: 'sit', rk: r, t: 'Final tashahhud', note: 'Sit and recite the tashahhud and the blessing on the Prophet.', say: [TKB].concat(TASH, [SAL]) });
+        seq.push({ fig: 'sit', rk: r, t: 'Salam to the right', note: 'Turn your head to the right.', say: [{ ar: 'ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّهِ', tr: 'As-salamu ’alaykum wa rahmatullah' }] });
+        seq.push({ fig: 'sit', rk: r, t: 'Salam to the left', note: 'Turn your head to the left.', say: [{ ar: 'ٱلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّهِ', tr: 'As-salamu ’alaykum wa rahmatullah' }] });
+      } else if (r === 2) {
+        seq.push({ fig: 'sit', rk: r, t: 'First tashahhud', note: 'Sit and recite the tashahhud, then stand for the next rak’ah.', say: [TKB].concat(TASH) });
+      }
+    }
+    seq.push({ fig: 'sit', rk: n, t: 'Prayer complete', note: 'May Allah accept it. Continue with your after-prayer dhikr if you wish.', say: [], end: true });
+    return seq;
+  }
+
+  function canSpeak() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+  function arVoice() {
+    try { var v = speechSynthesis.getVoices(); for (var i = 0; i < v.length; i++) if (/^ar/i.test(v[i].lang)) return v[i]; } catch (e) {}
+    return null;
+  }
+  function takeWake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {} }
+  function releaseWake() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
+  function plCancel() { PL.token++; clearTimeout(PL.timer); try { if (canSpeak()) speechSynthesis.cancel(); } catch (e) {} }
+  function plStop() { plCancel(); releaseWake(); PL.state = 'idle'; PL.k = null; PL.seq = []; }
+  function plInit(k) {
+    plCancel(); PL.k = k; PL.seq = buildPrayer(k); PL.n = prInfo(k).r; PL.i = 0; PL.line = 0; PL.rep = 1; PL.shown = -1; PL.state = 'ready';
+    PL.audio = S.gAudio !== false; PL.speed = S.gSpeed || 1;
+  }
+  function sayOnce(it, cb) {
+    var fired = false, wd, est = (it.tr.split(' ').length * 550 + 900) / PL.speed;
+    function fin() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    if (PL.audio && canSpeak()) {
+      try {
+        var v = arVoice(), u = new SpeechSynthesisUtterance(v ? it.ar : it.tr);
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+        u.rate = (v ? 0.8 : 0.85) * PL.speed;
+        u.onend = fin; u.onerror = fin;
+        wd = setTimeout(fin, est + 6000);
+        speechSynthesis.speak(u);
+        return;
+      } catch (e) {}
+    }
+    wd = setTimeout(fin, est);
+  }
+  function step(tok) {
+    if (tok !== PL.token || PL.state !== 'play') return;
+    var seg = PL.seq[PL.i];
+    if (PL.line >= seg.say.length) {
+      PL.timer = setTimeout(function () { if (tok !== PL.token || PL.state !== 'play') return; PL.i++; runSeg(); }, 700 / PL.speed);
+      return;
+    }
+    var it = seg.say[PL.line];
+    markLine();
+    sayOnce(it, function () {
+      if (tok !== PL.token) return;
+      if (PL.rep < (it.rep || 1)) PL.rep++; else { PL.line++; PL.rep = 1; }
+      PL.timer = setTimeout(function () { step(tok); }, 350 / PL.speed);
+    });
+  }
+  function runSeg() {
+    var tok = ++PL.token, seg = PL.seq[PL.i];
+    PL.line = 0; PL.rep = 1;
+    if (!(PL.audio && canSpeak())) blip(false);
+    if (seg.end) { PL.state = 'done'; releaseWake(); updateGuide(); return; }
+    updateGuide();
+    step(tok);
+  }
+  function plPlay() {
+    if (PL.state === 'done') PL.i = 0;
+    PL.state = 'play'; takeWake(); runSeg();
+  }
+  function plPause() { PL.state = 'pause'; plCancel(); releaseWake(); updateGuide(); }
+  function plGo(d) {
+    var was = PL.state === 'play';
+    plCancel();
+    PL.i = Math.max(0, Math.min(PL.seq.length - 1, PL.i + d)); PL.line = 0; PL.rep = 1;
+    if (PL.seq[PL.i].end) { PL.state = 'done'; releaseWake(); }
+    else if (was) { PL.state = 'play'; runSeg(); return; }
+    else PL.state = 'pause';
+    updateGuide();
+  }
+  function markLine() {
+    var box = document.getElementById('gSay'); if (!box) return;
+    var seg = PL.seq[PL.i]; if (!seg) return;
+    box.classList.toggle('playing', PL.state === 'play');
+    Array.prototype.forEach.call(box.querySelectorAll('.gl'), function (el, j) {
+      var on = PL.state === 'play' && j === PL.line;
+      el.classList.toggle('on', on);
+      var it = seg.say[j], rp = el.querySelector('.en');
+      if (rp && it) rp.textContent = on ? PL.rep + ' of ' + it.rep : '×' + it.rep;
+      if (on) { try { box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight / 3), behavior: 'smooth' }); } catch (e) { box.scrollTop = Math.max(0, el.offsetTop - box.clientHeight / 3); } }
+    });
+  }
+  function updateGuide() {
+    if (route.indexOf('pray-') !== 0 || !PL.seq.length) return;
+    var g = function (id) { return document.getElementById(id); };
+    if (!g('gFig')) return;
+    var seg = PL.seq[PL.i], info = prInfo(PL.k);
+    g('gHead').textContent = info.n + ' · ' + (seg.end ? 'Done' : seg.rk ? 'Rak’ah ' + seg.rk + ' of ' + PL.n : 'Start');
+    g('gBar').style.width = ((PL.i + 1) / PL.seq.length * 100) + '%';
+    if (PL.shown !== PL.i) {
+      PL.shown = PL.i;
+      g('gFig').innerHTML = figSvg(seg.fig);
+      g('gTitle').textContent = seg.t; g('gNote').textContent = seg.note;
+      g('gSay').innerHTML = seg.say.map(function (it) {
+        return '<div class="gl"><p class="ar" lang="ar" dir="rtl">' + esc(it.ar) + '</p><p class="tr">' + esc(it.tr) + '</p>' + (it.rep ? '<p class="en">×' + it.rep + '</p>' : '') + '</div>';
+      }).join('');
+      g('gSay').hidden = !seg.say.length;
+    }
+    markLine();
+    var playing = PL.state === 'play';
+    g('gPlay').innerHTML = '<svg class="ic"><use href="#' + (playing ? 'i-pause' : 'i-play') + '"/></svg>';
+    g('gPlay').setAttribute('aria-label', playing ? 'Pause' : PL.state === 'done' ? 'Play again' : 'Play');
+    g('gPrev').disabled = PL.i === 0; g('gNext').disabled = PL.i >= PL.seq.length - 1;
+    g('gEnd').hidden = !seg.end;
+    var nw = cityNow(), isDone = doneList(nw).indexOf(PL.k) > -1;
+    g('gMark').textContent = isDone ? info.n + ' marked as prayed' : 'Mark ' + info.n + ' as prayed';
+    var vn;
+    if (!canSpeak()) vn = 'This browser cannot speak aloud. Follow the text, and a soft chime plays at each movement.';
+    else if (!PL.audio) vn = 'Voice is off. A soft chime plays at each movement.';
+    else if (arVoice()) vn = 'Reciting in an Arabic voice built into your device.';
+    else vn = 'No Arabic voice was found on this device, so the transliteration is read aloud instead. Install an Arabic voice in your phone’s text-to-speech settings for a closer sound.';
+    g('gVoice').textContent = vn + ' This is a computer voice. Learn the correct recitation from a teacher or a recording by a qari.';
+  }
+  function viewPray() {
+    var info = prInfo(PL.k);
+    var sp = [[0.75, 'Slow'], [1, 'Normal'], [1.25, 'Fast']].map(function (x) {
+      return '<button type="button" data-act="gSpeed" data-v="' + x[0] + '" aria-pressed="' + (PL.speed === x[0]) + '">' + x[1] + '</button>';
+    }).join('');
+    return '<div class="stack"><div class="lhead"><span class="eyebrow" id="gHead"></span><div class="meter" style="margin:0"><div class="bar-t"><i id="gBar" style="width:0"></i></div></div></div>' +
+      '<div class="fig gfig" id="gFig" style="--c:' + info.c + '"></div><h2 class="step-t" id="gTitle"></h2><p class="step-b" id="gNote"></p><section class="card say" id="gSay"></section>' +
+      '<div class="gctl"><button class="rb" id="gPrev" type="button" data-act="gPrev" aria-label="Previous step"><svg class="ic"><use href="#i-prev"/></svg></button>' +
+      '<button class="pb" id="gPlay" type="button" data-act="gPlay"></button>' +
+      '<button class="rb" id="gNext" type="button" data-act="gNext" aria-label="Next step"><svg class="ic"><use href="#i-next"/></svg></button></div>' +
+      '<section class="card stack" id="gEnd" hidden style="gap:10px"><button class="btn block" id="gMark" type="button" data-act="gMark"></button>' +
+      '<button class="btn plain block" type="button" data-act="openLesson" data-id="adhkar">After-prayer dhikr</button></section>' +
+      '<div class="field"><span class="eyebrow">Speed</span><div class="seg" id="gSpeedBox">' + sp + '</div></div>' +
+      '<label class="toggle"><span>Voice guide</span><input type="checkbox" data-change="gAudio"' + (PL.audio ? ' checked' : '') + '></label>' +
+      '<p class="note" id="gVoice"></p></div>';
+  }
+  try { if (canSpeak()) speechSynthesis.onvoiceschanged = function () { updateGuide(); }; } catch (e) {}
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var a = el.dataset.act;
+    if (a === 'go') go(el.dataset.to);
+    else if (a === 'back') go(LEGAL[route] ? 'profile' : 'learn');
+    else if (a === 'remBefore') { S.rem.before = +el.dataset.v; save(); render(); scheduleSoon(); }
+    else if (a === 'salMode') { S.rem.sal.mode = el.dataset.v; save(); render(); scheduleSoon(); }
+    else if (a === 'ack') { ACK = true; try { localStorage.setItem('nur-salah-ack', '1'); } catch (e) {} render(); }
+    else if (a === 'toggleP') {
+      var now = cityNow(), k = key(now.y, now.m, now.d), arr = S.done[k] || [], i = arr.indexOf(el.dataset.p);
+      if (i > -1) arr.splice(i, 1); else arr.push(el.dataset.p);
+      S.done[k] = arr; save(); render();
+    }
+    else if (a === 'openLesson') {
+      var id = el.dataset.id, N = LESSONS[id].steps.length, p = S.pos[id] || 0;
+      lesson = { id: id, idx: p >= N ? 0 : Math.min(p, N - 1), finished: false };
+      S.last = id; save(); go('lesson-' + id);
+    }
+    else if (a === 'next') {
+      var L = LESSONS[lesson.id], N2 = L.steps.length;
+      S.pos[lesson.id] = Math.max(S.pos[lesson.id] || 0, lesson.idx + 1);
+      if (lesson.idx >= N2 - 1) { lesson.finished = true; } else lesson.idx++;
+      S.last = lesson.id; save(); render(); window.scrollTo(0, 0);
+    }
+    else if (a === 'prev') { if (lesson.idx > 0) { lesson.idx--; render(); window.scrollTo(0, 0); } }
+    else if (a === 'restart') { lesson.idx = 0; lesson.finished = false; render(); window.scrollTo(0, 0); }
+    else if (a === 'openCounter') {
+      var spec = LESSONS[lesson.id].steps[Number(el.dataset.i)].count;
+      var c = findOrMake(spec); S.active = c.id; save(); go('dhikr');
+    }
+    else if (a === 'asr') { S.asr = Number(el.dataset.v); save(); render(); scheduleSoon(); }
+    else if (a === 'tap') doTap();
+    else if (a === 'undo') doUndo();
+    else if (a === 'resetC') {
+      if (!armed.reset) { armed.reset = true; setText('resetC', 'Tap again to reset'); setTimeout(function () { armed.reset = false; setText('resetC', 'Reset'); }, 3000); return; }
+      armed.reset = false; var cc = C(); cc.count = 0; cc.laps = 0; save(); render();
+    }
+    else if (a === 'pick') { S.active = el.dataset.cid; save(); render(); }
+    else if (a === 'showAdd') { var f = document.getElementById('addForm'); f.hidden = false; document.getElementById('newName').focus(); }
+    else if (a === 'hideAdd') { document.getElementById('addForm').hidden = true; }
+    else if (a === 'target') { var c3 = C(); c3.target = Number(el.dataset.t); if (c3.target > 0 && c3.count >= c3.target) c3.count = 0; save(); render(); }
+    else if (a === 'rename') { var nm = document.getElementById('renameInput').value.trim(); if (nm) { C().name = nm; save(); } render(); }
+    else if (a === 'delC') {
+      if (S.counters.length < 2) return;
+      if (!armed.del) { armed.del = true; el.textContent = 'Tap again to delete'; setTimeout(function () { armed.del = false; if (el.isConnected) el.textContent = 'Delete this counter'; }, 3000); return; }
+      armed.del = false; S.counters = S.counters.filter(function (k) { return k.id !== S.active; }); S.active = S.counters[0].id; save(); render();
+    }
+    else if (a === 'theme') { S.theme = el.dataset.v; applyTheme(); save(); render(); }
+    else if (a === 'saveName') { S.name = document.getElementById('nameIn').value.trim(); save(); render(); }
+    else if (a === 'pray') { var pk2 = el.dataset.p; plInit(pk2); go('pray-' + pk2); plPlay(); }
+    else if (a === 'gPlay') { if (PL.state === 'play') plPause(); else plPlay(); }
+    else if (a === 'gNext') plGo(1);
+    else if (a === 'gPrev') plGo(-1);
+    else if (a === 'gSpeed') {
+      PL.speed = Number(el.dataset.v); S.gSpeed = PL.speed; save();
+      Array.prototype.forEach.call(document.querySelectorAll('#gSpeedBox button'), function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.v) === PL.speed)); });
+      if (PL.state === 'play') { plCancel(); runSeg(); }
+    }
+    else if (a === 'gMark') {
+      var nw2 = cityNow(), k2 = key(nw2.y, nw2.m, nw2.d), arr2 = S.done[k2] || [], ix = arr2.indexOf(PL.k);
+      if (ix > -1) arr2.splice(ix, 1); else arr2.push(PL.k);
+      S.done[k2] = arr2; save(); updateGuide();
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'addForm') return;
+    e.preventDefault();
+    var nm = document.getElementById('newName').value.trim();
+    if (!nm) { document.getElementById('newName').focus(); return; }
+    var k = mkC(nm, '', 33); S.counters.push(k); S.active = k.id; save(); render();
+  });
+  document.addEventListener('change', function (e) {
+    var w = e.target.dataset && e.target.dataset.change; if (!w) return;
+    if (w === 'city') { S.city = e.target.value; save(); render(); scheduleSoon(); }
+    else if (w === 'remP') { S.rem.on[e.target.dataset.p] = e.target.checked; save(); scheduleSoon(); }
+    else if (w === 'salOn') { S.rem.sal.on = e.target.checked; save(); render(); scheduleSoon(); }
+    else if (w === 'salTime') { if (/^\d\d:\d\d$/.test(e.target.value)) { S.rem.sal.time = e.target.value; save(); scheduleSoon(); } }
+    else if (w === 'sound') { S.sound = e.target.checked; save(); }
+    else if (w === 'vibrate') { S.vibrate = e.target.checked; save(); }
+    else if (w === 'gAudio') {
+      PL.audio = e.target.checked; S.gAudio = PL.audio; save();
+      if (PL.state === 'play') { plCancel(); runSeg(); } else updateGuide();
+    }
+    else if (w === 'customT') { var v = Math.floor(Number(e.target.value)); if (v >= 1 && v <= 100000) { var c = C(); c.target = v; if (c.count >= v) c.count = 0; save(); } render(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (route !== 'dhikr') return;
+    var t = document.activeElement && document.activeElement.tagName;
+    if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || t === 'BUTTON' || t === 'SUMMARY') return;
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); doTap(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); doUndo(); }
+  });
+
+  /* keep the countdown fresh */
+  var sig = '';
+  function signature() { var now = cityNow(), nx = nextPrayer(timesFor(now), now); return key(now.y, now.m, now.d) + nx.i + (nx.tomorrow ? 't' : ''); }
+  setInterval(function () {
+    if (route !== 'home' && route !== 'times') return;
+    var s = signature();
+    if (s !== sig) { sig = s; render(); return; }
+    var e = document.getElementById('nextTxt');
+    if (e) { var now = cityNow(), nx = nextPrayer(timesFor(now), now); e.textContent = 'in ' + inText(nx.mins) + ' · ' + esc(city().n.split(',')[0]); }
+  }, 20000);
+
+  load(); applyTheme(); sig = signature();
+  var first = 'home';
+  try { first = location.hash.slice(1) || 'home'; } catch (e) {}
+  if (['home', 'learn', 'times', 'dhikr', 'profile', 'about', 'privacy', 'disclaimer'].indexOf(first) < 0 && first.indexOf('lesson-') !== 0 && first.indexOf('pray-') !== 0) first = 'home';
+  go(first);
+  scheduleSoon();
+  window.__nur = { calc: calc, CITIES: CITIES, fmt: fmt };
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body></html>

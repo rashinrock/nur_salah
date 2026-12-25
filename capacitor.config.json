@@ -1,0 +1,8 @@
+{
+  "appId": "com.yourname.learnprayer",
+  "appName": "Nur Salah",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#0E7C70" }
+  }
+}
