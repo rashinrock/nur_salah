@@ -936,14 +936,18 @@ summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
     return seq;
   }
 
-  function canSpeak() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+  function NT() { try { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech; } catch (e) { return null; } }
+  var NAR = false;
+  (function () { var nt = NT(); if (!nt) return; try { nt.isLanguageSupported({ lang: 'ar-SA' }).then(function (r) { NAR = !!(r && r.supported); if (PL.state !== 'idle') updateGuide(); }, function () {}); } catch (e) {} })();
+  function canSpeak() { return !!NT() || !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
   function arVoice() {
+    if (NT()) return NAR ? { lang: 'ar-SA', native: true } : null;
     try { var v = speechSynthesis.getVoices(); for (var i = 0; i < v.length; i++) if (/^ar/i.test(v[i].lang)) return v[i]; } catch (e) {}
     return null;
   }
   function takeWake() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {} }
   function releaseWake() { try { if (wake) { wake.release(); wake = null; } } catch (e) {} }
-  function plCancel() { PL.token++; clearTimeout(PL.timer); try { if (canSpeak()) speechSynthesis.cancel(); } catch (e) {} }
+  function plCancel() { PL.token++; clearTimeout(PL.timer); try { if (NT()) NT().stop().catch(function () {}); else if (canSpeak()) speechSynthesis.cancel(); } catch (e) {} }
   function plStop() { plCancel(); releaseWake(); PL.state = 'idle'; PL.k = null; PL.seq = []; }
   function plInit(k) {
     plCancel(); PL.k = k; PL.seq = buildPrayer(k); PL.n = prInfo(k).r; PL.i = 0; PL.line = 0; PL.rep = 1; PL.shown = -1; PL.state = 'ready';
@@ -952,6 +956,14 @@ summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
   function sayOnce(it, cb) {
     var fired = false, wd, est = (it.tr.split(' ').length * 550 + 900) / PL.speed;
     function fin() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    if (PL.audio && NT()) {
+      try {
+        var nv = arVoice();
+        wd = setTimeout(fin, est + 8000);
+        NT().speak({ text: nv ? it.ar : it.tr, lang: nv ? 'ar-SA' : 'en-US', rate: (nv ? 0.8 : 0.85) * PL.speed, pitch: 1, volume: 1, category: 'playback' }).then(fin, fin);
+        return;
+      } catch (e) {}
+    }
     if (PL.audio && canSpeak()) {
       try {
         var v = arVoice(), u = new SpeechSynthesisUtterance(v ? it.ar : it.tr);
