@@ -26,6 +26,7 @@ jobs:
         run: npx cap add android
       - name: Permissions and icons
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$M"
           R=android/app/src/main/res
