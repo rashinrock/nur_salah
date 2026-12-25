@@ -39,9 +39,28 @@ jobs:
           done
       - name: Sync
         run: npx cap sync android
+      - name: Set version
+        run: sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - name: Build APK
         run: cd android && ./gradlew assembleDebug
+      - name: Build release bundle
+        run: cd android && ./gradlew bundleRelease
+      - name: Sign bundle
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No signing key set, skipping."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > upload.jks
+          jarsigner -keystore upload.jks -storepass "$KEYSTORE_PASSWORD" -sigalg SHA256withRSA -digestalg SHA-256 android/app/build/outputs/bundle/release/app-release.aab upload
+          mkdir -p signed && cp android/app/build/outputs/bundle/release/app-release.aab signed/nur-salah-release.aab
+          rm upload.jks
       - uses: actions/upload-artifact@v4
         with:
           name: nur-salah-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('signed/nur-salah-release.aab') != ''
+        with:
+          name: nur-salah-aab
+          path: signed/nur-salah-release.aab
