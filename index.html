@@ -937,11 +937,19 @@ summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
   }
 
   function NT() { try { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech; } catch (e) { return null; } }
-  var NAR = false;
-  (function () { var nt = NT(); if (!nt) return; try { nt.isLanguageSupported({ lang: 'ar-SA' }).then(function (r) { NAR = !!(r && r.supported); if (PL.state !== 'idle') updateGuide(); }, function () {}); } catch (e) {} })();
+  var NAR = false, NARL = 'ar-SA';
+  (function () {
+    var nt = NT(); if (!nt) return;
+    function done(l) { if (l) { NAR = true; NARL = l; } if (PL.state !== 'idle') updateGuide(); }
+    function tryLangs(a, i) {
+      if (i >= a.length) return done(null);
+      try { nt.isLanguageSupported({ lang: a[i] }).then(function (r) { if (r && r.supported) done(a[i]); else tryLangs(a, i + 1); }, function () { tryLangs(a, i + 1); }); } catch (e) { tryLangs(a, i + 1); }
+    }
+    try { nt.getSupportedLanguages().then(function (r) { var l = (r && r.languages || []).filter(function (x) { return /^ar/i.test(x); }); if (l.length) done(l[0]); else tryLangs(['ar-SA', 'ar', 'ar-EG', 'ar-AE'], 0); }, function () { tryLangs(['ar-SA', 'ar', 'ar-EG', 'ar-AE'], 0); }); } catch (e) { tryLangs(['ar-SA', 'ar', 'ar-EG', 'ar-AE'], 0); }
+  })();
   function canSpeak() { return !!NT() || !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
   function arVoice() {
-    if (NT()) return NAR ? { lang: 'ar-SA', native: true } : null;
+    if (NT()) return NAR ? { lang: NARL, native: true } : null;
     try { var v = speechSynthesis.getVoices(); for (var i = 0; i < v.length; i++) if (/^ar/i.test(v[i].lang)) return v[i]; } catch (e) {}
     return null;
   }
@@ -960,7 +968,7 @@ summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
       try {
         var nv = arVoice();
         wd = setTimeout(fin, est + 8000);
-        NT().speak({ text: nv ? it.ar : it.tr, lang: nv ? 'ar-SA' : 'en-US', rate: (nv ? 0.8 : 0.85) * PL.speed, pitch: 1, volume: 1, category: 'playback' }).then(fin, fin);
+        NT().speak({ text: nv ? it.ar : it.tr, lang: nv ? NARL : 'en-US', rate: (nv ? 0.8 : 0.85) * PL.speed, pitch: 1, volume: 1, category: 'playback' }).then(fin, fin);
         return;
       } catch (e) {}
     }
@@ -1054,7 +1062,7 @@ summary { cursor: pointer; padding: 13px 0; font-weight: 600; }
     if (!canSpeak()) vn = 'This browser cannot speak aloud. Follow the text, and a soft chime plays at each movement.';
     else if (!PL.audio) vn = 'Voice is off. A soft chime plays at each movement.';
     else if (arVoice()) vn = 'Reciting in an Arabic voice built into your device.';
-    else vn = 'No Arabic voice was found on this device, so the transliteration is read aloud instead. Install an Arabic voice in your phone’s text-to-speech settings for a closer sound.';
+    else vn = 'No Arabic voice was found on this device, so the transliteration is read aloud instead. To hear Arabic, open your phone’s Settings, search for Text-to-speech, choose Google Speech Services, then Install voice data and add Arabic. Then reopen the app.';
     g('gVoice').textContent = vn + ' This is a computer voice. Learn the correct recitation from a teacher or a recording by a qari.';
   }
   function viewPray() {
